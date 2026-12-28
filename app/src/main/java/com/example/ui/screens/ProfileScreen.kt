@@ -22,16 +22,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,16 +55,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.AppLanguage
 import com.example.data.StudyCatalog
 import com.example.data.UserProfile
+import com.example.data.ensureDebugAppCheckToken
+import com.example.data.getDebugAppCheckToken
 import com.example.ui.Screen
 import com.example.ui.components.LanguageSegmentedToggle
 import com.example.ui.components.StudyCard
 import com.example.ui.components.UserAvatarImage
+import com.example.ui.components.copyToClipboard
 import com.example.ui.theme.ErrorCoral
 import com.example.ui.theme.PrimaryPurpleDeep
 
@@ -261,6 +271,111 @@ fun ProfileScreen(
                         subtitle = "Version 1.0 · Cloud synced & AI-powered",
                         onClick = { showAboutDialog = true }
                     )
+                }
+            }
+        }
+
+        // Debug-only App Check Token helper (completely excluded in release builds)
+        if (BuildConfig.DEBUG) {
+            item {
+                val context = LocalContext.current
+                var debugToken by remember { mutableStateOf(getDebugAppCheckToken(context)) }
+                var isFetchingToken by remember { mutableStateOf(false) }
+
+                StudyCard(
+                    elevationDp = 2,
+                    cornerDp = 26,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Key,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "App Check Debug Token",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "Debug build only · Register in Firebase Console → App Check → Manage debug tokens",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = debugToken ?: "Tap below to generate & copy this device's debug token",
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    fontFamily = if (debugToken != null) FontFamily.Monospace else FontFamily.Default
+                                ),
+                                color = if (debugToken != null) {
+                                    MaterialTheme.colorScheme.onSurface
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                            )
+                        }
+
+                        Button(
+                            onClick = {
+                                if (!isFetchingToken) {
+                                    isFetchingToken = true
+                                    ensureDebugAppCheckToken(context) { resolved ->
+                                        isFetchingToken = false
+                                        debugToken = resolved
+                                        if (!resolved.isNullOrBlank()) {
+                                            copyToClipboard(context, "App Check Debug Token", resolved)
+                                        }
+                                    }
+                                }
+                            },
+                            enabled = !isFetchingToken,
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurpleDeep),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("copy_debug_appcheck_token_button")
+                        ) {
+                            if (isFetchingToken) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    color = Color.White,
+                                    strokeWidth = 2.dp
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text("Getting Token...", style = MaterialTheme.typography.labelLarge)
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Rounded.ContentCopy,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = "Copy App Check Debug Token",
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

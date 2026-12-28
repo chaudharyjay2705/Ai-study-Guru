@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.BuildConfig
 import com.example.data.AiStreamUpdate
 import com.example.data.AiStudyService
 import com.example.data.AppLanguage
@@ -151,6 +152,25 @@ class StudyViewModel(
         _messages.tryEmit(message)
     }
 
+    private fun formatAiError(error: Exception, fallback: String): String {
+        val raw = error.localizedMessage?.trim().orEmpty()
+        val lower = raw.lowercase()
+        return when {
+            "app check" in lower || "appcheck" in lower || "attestation" in lower -> {
+                if (BuildConfig.DEBUG) {
+                    "Firebase App Check token is invalid. Register this device's debug token from Logcat " +
+                        "(tag: DebugAppCheckProvider) in Firebase Console → App Check → Manage debug tokens, then restart the app."
+                } else {
+                    "App verification failed. Please ensure this app is installed from Google Play with an active internet connection and try again."
+                }
+            }
+            "unable to resolve host" in lower || "network" in lower || "failed to connect" in lower ->
+                "Network error. Please check your internet connection and try again."
+            raw.isNotBlank() -> raw
+            else -> fallback
+        }
+    }
+
     // --- Profile & Preferences ---
     fun updateLanguage(language: AppLanguage) {
         viewModelScope.launch {
@@ -193,6 +213,7 @@ class StudyViewModel(
             _solverState.value = UiState.Error("Please upload/capture a question image or type your question.")
             return
         }
+        if (_solverState.value is UiState.Loading || _solverState.value is UiState.Streaming) return
         viewModelScope.launch {
             _solverState.value = UiState.Loading
             try {
@@ -209,7 +230,7 @@ class StudyViewModel(
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Question solver failed", e)
-                _solverState.value = UiState.Error(e.localizedMessage ?: "Could not solve this question right now.")
+                _solverState.value = UiState.Error(formatAiError(e, "Could not solve this question right now."))
             }
         }
     }
@@ -230,6 +251,7 @@ class StudyViewModel(
             _notesGenState.value = UiState.Error("Please enter a topic or chapter to generate notes.")
             return
         }
+        if (_notesGenState.value is UiState.Loading || _notesGenState.value is UiState.Streaming) return
         viewModelScope.launch {
             _notesGenState.value = UiState.Loading
             try {
@@ -246,7 +268,7 @@ class StudyViewModel(
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Notes generation failed", e)
-                _notesGenState.value = UiState.Error(e.localizedMessage ?: "Could not generate notes.")
+                _notesGenState.value = UiState.Error(formatAiError(e, "Could not generate notes."))
             }
         }
     }
@@ -294,6 +316,7 @@ class StudyViewModel(
         mode: QuizMode
     ) {
         val effectiveTopic = topic.trim().ifBlank { subject }
+        if (_quizGenState.value is UiState.Loading) return
         viewModelScope.launch {
             _quizGenState.value = UiState.Loading
             try {
@@ -306,7 +329,7 @@ class StudyViewModel(
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Quiz generation failed", e)
-                _quizGenState.value = UiState.Error(e.localizedMessage ?: "Failed to generate quiz.")
+                _quizGenState.value = UiState.Error(formatAiError(e, "Failed to generate quiz."))
             }
         }
     }
@@ -384,7 +407,7 @@ class StudyViewModel(
             } catch (e: Exception) {
                 Log.e(TAG, "Chat failed", e)
                 _chatMessages.value = _chatMessages.value.filterNot { it.id == placeholderAiId && it.text.isBlank() }
-                _chatError.value = e.localizedMessage ?: "Failed to get AI response."
+                _chatError.value = formatAiError(e, "Failed to get AI response.")
             } finally {
                 _isChatBusy.value = false
             }
@@ -446,7 +469,7 @@ class StudyViewModel(
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Study plan generation failed", e)
-                emitMessage(e.localizedMessage ?: "Could not generate study plan.")
+                emitMessage(formatAiError(e, "Could not generate study plan."))
             } finally {
                 _isGeneratingPlan.value = false
             }
