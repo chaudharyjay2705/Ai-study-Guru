@@ -1,0 +1,6 @@
+{
+  "name": "AI Study Guru",
+  "description": "AI-powered study companion with Gemini Vision question solver, notes generator, quizzes, mock tests, and progress tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

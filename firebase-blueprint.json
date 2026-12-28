@@ -1,0 +1,165 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile, preferences, and aggregate study metrics stored per authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Student display name." },
+        "email": { "type": "string", "description": "Optional Google account email (<= 254 chars)." },
+        "photoUrl": { "type": "string", "description": "Optional HTTPS Google profile photo URL (<= 1000 chars)." },
+        "educationLevel": { "type": "string", "description": "Selected class or education level." },
+        "preferredLanguage": { "type": "string", "enum": ["ENGLISH", "HINDI"], "description": "Preferred AI response language." },
+        "darkMode": { "type": "boolean", "description": "Whether dark mode is enabled." },
+        "dailyGoalMinutes": { "type": "integer", "description": "Daily study goal in minutes." },
+        "streakDays": { "type": "integer", "description": "Current consecutive daily study streak." },
+        "totalLessonsCompleted": { "type": "integer", "description": "Total completed lessons and notes." },
+        "totalMinutesStudied": { "type": "integer", "description": "Total accumulated study minutes." },
+        "lastStudyDate": { "type": "string", "description": "ISO date YYYY-MM-DD of latest study session." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "educationLevel",
+        "preferredLanguage",
+        "darkMode",
+        "dailyGoalMinutes",
+        "streakDays",
+        "totalLessonsCompleted",
+        "totalMinutesStudied",
+        "lastStudyDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedNote": {
+      "title": "SavedNote",
+      "description": "Saved AI-generated study note or step-by-step question solution.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Concise note or question title." },
+        "subject": { "type": "string", "description": "Academic subject name." },
+        "topic": { "type": "string", "description": "Topic or chapter description." },
+        "educationLevel": { "type": "string", "description": "Class or education level." },
+        "noteType": { "type": "string", "enum": ["SHORT", "DETAILED", "SOLVED_QUESTION"], "description": "Category of saved study content." },
+        "language": { "type": "string", "enum": ["ENGLISH", "HINDI"], "description": "Content language." },
+        "content": { "type": "string", "description": "Full structured study note or solution text." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "title",
+        "subject",
+        "topic",
+        "educationLevel",
+        "noteType",
+        "language",
+        "content",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Recorded quiz or subject-based mock test attempt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "mode": { "type": "string", "enum": ["QUIZ", "MOCK_TEST"], "description": "Assessment mode." },
+        "topic": { "type": "string", "description": "Quiz or mock test topic." },
+        "subject": { "type": "string", "description": "Subject category." },
+        "score": { "type": "integer", "description": "Number of correctly answered questions." },
+        "totalQuestions": { "type": "integer", "description": "Total questions in assessment." },
+        "timeSpentSeconds": { "type": "integer", "description": "Total elapsed seconds." },
+        "language": { "type": "string", "enum": ["ENGLISH", "HINDI"], "description": "Assessment language." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "mode",
+        "topic",
+        "subject",
+        "score",
+        "totalQuestions",
+        "timeSpentSeconds",
+        "language",
+        "createdAt"
+      ]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Scheduled task in the student's study planner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Task title." },
+        "subject": { "type": "string", "description": "Subject label." },
+        "dueDate": { "type": "string", "description": "Target date string YYYY-MM-DD." },
+        "durationMinutes": { "type": "integer", "description": "Planned study duration in minutes." },
+        "completed": { "type": "boolean", "description": "Whether the task is finished." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "title",
+        "subject",
+        "dueDate",
+        "durationMinutes",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyLog": {
+      "title": "StudyLog",
+      "description": "Daily study progress rollup for weekly charts and history.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "dateKey": { "type": "string", "description": "ISO date string YYYY-MM-DD." },
+        "minutesStudied": { "type": "integer", "description": "Minutes studied on dateKey." },
+        "lessonsCompleted": { "type": "integer", "description": "Lessons or notes completed on dateKey." },
+        "quizzesCompleted": { "type": "integer", "description": "Quizzes or mock tests completed on dateKey." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "minutesStudied",
+        "lessonsCompleted",
+        "quizzesCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user profile and aggregate study progress document."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/SavedNote" },
+      "description": "Per-user saved AI notes and question solver answers."
+    },
+    "/users/{userId}/quiz_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Per-user completed quiz and mock test attempt records."
+    },
+    "/users/{userId}/study_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "Per-user study planner tasks."
+    },
+    "/users/{userId}/study_logs/{logId}": {
+      "schema": { "$ref": "#/entities/StudyLog" },
+      "description": "Per-user daily study activity rollups keyed by ISO date."
+    }
+  }
+}
